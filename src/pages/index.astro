@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { iso, dateFmt, truncate } from '../utils';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.weight - b.data.weight,
+);
+---
+<BaseLayout isHome={true}>
+  <Hero />
+
+  <section class="section" id="posts">
+    <div class="container">
+      <h2 class="section-title reveal"><span class="section-title-hash">#</span> latest posts</h2>
+      <div class="posts-grid reveal-stagger">
+        {posts.map((post) => (
+          <article class="post-card reveal">
+            <div class="post-card-meta">
+              <time datetime={iso(post.data.date)}>{dateFmt(post.data.date)}</time>
+              {post.data.tags.length > 0 && (
+                <div class="post-card-tags">
+                  {post.data.tags.slice(0, 2).map((tag) => (
+                    <a class="tag" href={`/blog/tags/${tag}/`}>{tag}</a>
+                  ))}
+                </div>
+              )}
+            </div>
+            <h3 class="post-card-title"><a href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
+            <p class="post-card-excerpt">{truncate(post.data.description ?? '', 140)}</p>
+            <a href={`/blog/${post.id}/`} class="post-card-link">read more →</a>
+          </article>
+        ))}
+      </div>
+      <a href="/blog/" class="section-link reveal">all posts →</a>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="container">
+      <h2 class="section-title reveal"><span class="section-title-hash">#</span> projects</h2>
+      <div class="projects-grid reveal-stagger">
+        {projects.map((project) => <ProjectCard project={project} reveal />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="container">
+      <h2 class="section-title reveal"><span class="section-title-hash">#</span> about</h2>
+      <div class="about-grid reveal">
+        <div class="about-text">
+          <p>Software engineer. I build tools, tinker with infrastructure, and end up touching most of the stack eventually. Mostly I just want the code to be something people don't dread working on, and I want it to actually run in prod.</p>
+          <p>Outside of work I'm usually picking up some new language, poking at an open source project, or out with my bees.</p>
+        </div>
+        <div class="about-skills">
+          <h3 class="about-skills-title">tech i work with</h3>
+          <div class="skills-grid">
+            <div class="skill-category">
+              <h4>languages</h4>
+              <ul>
+                <li>Go</li>
+                <li>Rust</li>
+                <li>TypeScript</li>
+                <li>Python</li>
+              </ul>
+            </div>
+            <div class="skill-category">
+              <h4>infrastructure</h4>
+              <ul>
+                <li>Kubernetes</li>
+                <li>Cloudflare</li>
+                <li>AWS</li>
+                <li>Azure</li>
+                <li>Bazel</li>
+              </ul>
+            </div>
+            <div class="skill-category">
+              <h4>databases</h4>
+              <ul>
+                <li>Postgres</li>
+                <li>Redis</li>
+                <li>SQLite</li>
+                <li>KV</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Fragment slot="scripts">
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script is:inline src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
+  </Fragment>
+</BaseLayout>

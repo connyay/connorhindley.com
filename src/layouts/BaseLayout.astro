@@ -1,0 +1,40 @@
+---
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import { site } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  isHome?: boolean;
+}
+
+const { title, description, isHome = false } = Astro.props;
+---
+<!doctype html>
+<html lang={site.languageCode} data-theme="dark">
+  <head>
+    <Head title={title} description={description} isHome={isHome} />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <slot name="scripts" />
+    <script>
+      import "../scripts/main.ts";
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  a.tag {
+    text-decoration: none;
+    color: inherit;
+    transition: opacity 0.15s ease;
+  }
+  a.tag:hover {
+    opacity: 0.75;
+  }
+</style>

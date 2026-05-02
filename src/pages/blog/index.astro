@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { iso, dateFmtShort, truncate } from '../../utils';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()]
+  .map(([name, count]) => ({ name, count }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+---
+<BaseLayout title="Blog" description="Writing about software, infrastructure, and tools.">
+  <section class="section page-section">
+    <div class="container">
+      <h1 class="page-title"><span class="section-title-hash">#</span> blog</h1>
+
+      {tags.length > 0 && (
+        <div class="tag-cloud">
+          {tags.map(({ name, count }) => (
+            <a class="tag" href={`/blog/tags/${name}/`}>
+              {name}<span class="tag-cloud-count">{count}</span>
+            </a>
+          ))}
+        </div>
+      )}
+
+      <div class="posts-list">
+        {posts.map((post) => (
+          <article class="post-list-item">
+            <time datetime={iso(post.data.date)}>{dateFmtShort(post.data.date)}</time>
+            <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+            <p>{truncate(post.data.description ?? '', 160)}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .tag-cloud-count {
+    margin-left: 0.35rem;
+    opacity: 0.55;
+    font-size: 0.85em;
+  }
+</style>

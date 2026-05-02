@@ -1,0 +1,59 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { iso, dateFmtShort } from '../../../utils';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts
+        .filter((p) => p.data.tags.includes(tag))
+        .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+    },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { tag, posts } = Astro.props;
+const count = posts.length;
+---
+<BaseLayout
+  title={`Posts tagged "${tag}"`}
+  description={`Blog posts tagged ${tag}.`}
+>
+  <section class="section page-section">
+    <div class="container">
+      <h1 class="page-title">
+        <span class="section-title-hash">#</span> {tag}
+      </h1>
+      <p class="tag-page-count">{count} {count === 1 ? 'post' : 'posts'}</p>
+      <div class="posts-list">
+        {posts.map((post) => (
+          <article class="post-list-item">
+            <time datetime={iso(post.data.date)}>{dateFmtShort(post.data.date)}</time>
+            <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+            {post.data.description && <p>{post.data.description}</p>}
+          </article>
+        ))}
+      </div>
+      <a href="/blog/" class="section-link">← all posts</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tag-page-count {
+    margin-top: -0.5rem;
+    margin-bottom: 2rem;
+    opacity: 0.6;
+    font-size: 0.9rem;
+  }
+</style>
